@@ -58,11 +58,43 @@ const productHome = sitePath('saviora-os/');
   const productHeader = document.querySelector<HTMLElement>('.site--saviora-os .site-header');
 
   if (productHeader) {
-    const updateHeaderHeight = () => {
-      document.documentElement.style.setProperty('--os-header-height', `${productHeader.offsetHeight}px`);
+    const opening = document.querySelector<HTMLElement>('.os-opening');
+    let headerHeight = 0;
+    let revealAt = 0;
+
+    const updateReveal = () => {
+      const scroll = window.scrollY;
+      if (scroll >= revealAt) {
+        productHeader.dataset.scrollReveal = 'visible';
+        window.removeEventListener('scroll', updateReveal);
+        return;
+      }
+
+      const state = scroll >= headerHeight ? 'away' : 'flow';
+      if (productHeader.dataset.scrollReveal !== state) {
+        productHeader.dataset.scrollReveal = state;
+      }
     };
 
-    updateHeaderHeight();
-    new ResizeObserver(updateHeaderHeight).observe(productHeader);
+    const measureHeader = () => {
+      headerHeight = productHeader.getBoundingClientRect().height;
+      document.documentElement.style.setProperty('--os-header-height', `${headerHeight}px`);
+
+      if (opening && productHeader.dataset.scrollReveal !== 'visible') {
+        const heroEnd = window.scrollY + opening.getBoundingClientRect().bottom;
+        revealAt = Math.max(headerHeight + 96, heroEnd - window.innerHeight * .4);
+        updateReveal();
+      }
+    };
+
+    const observer = new ResizeObserver(measureHeader);
+    observer.observe(productHeader);
+
+    if (opening) {
+      observer.observe(opening);
+      window.addEventListener('resize', measureHeader);
+      window.addEventListener('scroll', updateReveal, { passive: true });
+    }
+    measureHeader();
   }
 </script>

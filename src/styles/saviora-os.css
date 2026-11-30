@@ -16,6 +16,26 @@
   color: var(--paper);
 }
 
+.site--saviora-os .site-header[data-scroll-reveal] {
+  position: relative;
+}
+
+.site--saviora-os .site-header[data-scroll-reveal="visible"],
+.site--saviora-os .site-header[data-scroll-reveal="away"]:has(:focus-visible) {
+  position: sticky;
+  box-shadow: 0 .5rem 1.35rem #3422394d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site--saviora-os .site-header[data-scroll-reveal="visible"] {
+    animation: os-header-slide-in .4s cubic-bezier(.22, .8, .3, 1);
+  }
+}
+
+@keyframes os-header-slide-in {
+  from { transform: translateY(-100%); box-shadow: none; }
+}
+
 .site--saviora-os .brand svg circle,
 .brand-product { color: var(--peach); fill: var(--peach); }
 
