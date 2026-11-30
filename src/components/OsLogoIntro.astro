@@ -8,9 +8,9 @@ import DawnMark from './DawnMark.astro';
       <defs>
         <path id="os-logo-orbit" pathLength="1" d="M444 43C350-5 193 39 102 105 31 157 24 224 66 280c53 72 185 103 296 69 76-23 143-73 166-127C560 147 529 86 444 43Z" />
       </defs>
-      <use href="#os-logo-orbit" />
-      <use href="#os-logo-orbit" transform="translate(280 195) scale(.93) translate(-280 -195)" />
-      <use href="#os-logo-orbit" transform="translate(280 195) scale(.86) translate(-280 -195)" />
+      <use href="#os-logo-orbit" stroke-dashoffset="-.095" />
+      <use href="#os-logo-orbit" stroke-dashoffset="-.061" transform="translate(280 195) scale(.93) translate(-280 -195)" />
+      <use href="#os-logo-orbit" stroke-dashoffset="-.028" transform="translate(280 195) scale(.86) translate(-280 -195)" />
     </svg>
     <div class="os-logo-lockup">
       <div class="os-logo-mark">
@@ -27,11 +27,69 @@ import DawnMark from './DawnMark.astro';
   const toggle = document.querySelector<HTMLButtonElement>('[data-logo-toggle]');
 
   if (stage && toggle) {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const averageSpeed = 1 / 9;
+    const randomSpeed = () => averageSpeed * (.6 + Math.random() * .95);
+    const randomInterval = () => 1.6 + Math.random() * 3.2;
+    const orbits = Array.from(stage.querySelectorAll<SVGUseElement>('.os-logo-echo use'), (arc) => ({
+      arc,
+      position: -Number(arc.getAttribute('stroke-dashoffset')),
+      speed: averageSpeed,
+      targetSpeed: randomSpeed(),
+      secondsToChange: randomInterval(),
+    }));
+
+    const tracksVisibility = 'IntersectionObserver' in window;
+    let inView = !tracksVisibility;
+    let frame = 0;
+    let previousTime: number | undefined;
+
+    const advance = (time: number) => {
+      const elapsed = previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, .05);
+      previousTime = time;
+      const adjustment = 1 - Math.exp(-elapsed / .65);
+
+      for (const orbit of orbits) {
+        orbit.secondsToChange -= elapsed;
+        if (orbit.secondsToChange <= 0) {
+          orbit.targetSpeed = randomSpeed();
+          orbit.secondsToChange = randomInterval();
+        }
+
+        orbit.speed += (orbit.targetSpeed - orbit.speed) * adjustment;
+        orbit.position = (orbit.position + orbit.speed * elapsed) % 1;
+        orbit.arc.setAttribute('stroke-dashoffset', (-orbit.position).toFixed(5));
+      }
+
+      frame = requestAnimationFrame(advance);
+    };
+
+    const updatePlayback = () => {
+      if (inView && !motion.matches && !document.hidden && !stage.hasAttribute('data-paused')) {
+        if (!frame) frame = requestAnimationFrame(advance);
+      } else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previousTime = undefined;
+      }
+    };
+
     toggle.hidden = false;
     toggle.addEventListener('click', () => {
       const paused = stage.toggleAttribute('data-paused');
       toggle.textContent = paused ? 'Reanudar animación' : 'Pausar animación';
+      updatePlayback();
     });
+    motion.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+
+    if (tracksVisibility) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        updatePlayback();
+      }).observe(stage);
+    }
+    updatePlayback();
   }
 </script>
 
@@ -74,15 +132,22 @@ import DawnMark from './DawnMark.astro';
 
   .os-logo-echo use {
     --echo-opacity: .48;
-    --echo-delay: .25s;
+    --echo-dashes: .72 .28;
     stroke: currentColor;
     stroke-width: 1;
     stroke-linecap: round;
     opacity: var(--echo-opacity);
   }
 
-  .os-logo-echo use:nth-of-type(2) { --echo-opacity: .32; --echo-delay: .43s; }
-  .os-logo-echo use:nth-of-type(3) { --echo-opacity: .21; --echo-delay: .61s; }
+  .os-logo-echo use:nth-of-type(2) {
+    --echo-opacity: .32;
+    --echo-dashes: .69 .31;
+  }
+
+  .os-logo-echo use:nth-of-type(3) {
+    --echo-opacity: .21;
+    --echo-dashes: .66 .34;
+  }
 
   .os-logo-lockup {
     display: grid;
@@ -122,27 +187,36 @@ import DawnMark from './DawnMark.astro';
 
   @media (prefers-reduced-motion: no-preference) {
     .os-logo-mark :global(.dawn-rings path) {
+      --dawn-trace-delay: .24s;
+      --dawn-pulse-delay: 2.6s;
       stroke-dasharray: 1.02 1.02;
-      animation: os-dawn-trace 1.02s both cubic-bezier(.33, .05, .2, 1);
+      transform-box: view-box;
+      transform-origin: 50% 53%;
+      animation:
+        os-dawn-trace 1.02s var(--dawn-trace-delay) both cubic-bezier(.33, .05, .2, 1),
+        os-dawn-pulse 5.8s var(--dawn-pulse-delay) infinite ease-in-out;
     }
-    .os-logo-mark :global(.dawn-rings path:nth-child(1)) { animation-delay: .24s; }
-    .os-logo-mark :global(.dawn-rings path:nth-child(2)) { animation-delay: .16s; }
-    .os-logo-mark :global(.dawn-rings path:nth-child(3)) { animation-delay: .08s; }
+    .os-logo-mark :global(.dawn-rings path:nth-child(2)) {
+      --dawn-trace-delay: .16s;
+      --dawn-pulse-delay: 2.32s;
+    }
+    .os-logo-mark :global(.dawn-rings path:nth-child(3)) {
+      --dawn-trace-delay: .08s;
+      --dawn-pulse-delay: 2.04s;
+    }
     .os-logo-mark :global(.dawn-sun) {
       transform-box: fill-box;
       transform-origin: center;
       animation: os-dawn-rise .75s .85s both cubic-bezier(.2, .75, .24, 1);
     }
     .os-logo-echo use {
-      stroke-dasharray: 1 1;
-      animation: os-logo-orbit 9s var(--echo-delay) infinite linear both;
+      stroke-dasharray: var(--echo-dashes);
     }
     .os-logo-word {
       animation: os-dawn-word-in .67s 1.12s both cubic-bezier(.2, .75, .24, 1);
     }
     [data-paused] .os-logo-mark :global(.dawn-rings path),
     [data-paused] .os-logo-mark :global(.dawn-sun),
-    [data-paused] .os-logo-echo use,
     [data-paused] .os-logo-word {
       animation-play-state: paused;
     }
@@ -152,16 +226,14 @@ import DawnMark from './DawnMark.astro';
     .os-logo-toggle { display: none; }
   }
 
-  @keyframes os-logo-orbit {
-    0% { stroke-dashoffset: 1; opacity: 0; }
-    8% { opacity: var(--echo-opacity); }
-    62%, 70% { stroke-dashoffset: 0; opacity: var(--echo-opacity); }
-    86%, 100% { stroke-dashoffset: 0; opacity: 0; }
-  }
-
   @keyframes os-dawn-trace {
     from { stroke-dashoffset: 1.03; }
     to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes os-dawn-pulse {
+    0%, 58%, 100% { transform: scale(1); }
+    28% { transform: scale(1.024); }
   }
 
   @keyframes os-dawn-rise {

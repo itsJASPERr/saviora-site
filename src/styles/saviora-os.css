@@ -1,3 +1,7 @@
+:root:has(> .site--saviora-os) {
+  scroll-padding-block-start: var(--os-header-height, 4.5rem);
+}
+
 .site--saviora-os {
   --os-muted: #514355;
   --os-warm: #eae1d2;
@@ -6,6 +10,8 @@
 
 .site--saviora-os .site-header {
   --header-background: var(--plum);
+  position: sticky;
+  inset-block-start: 0;
   background: var(--plum);
   color: var(--paper);
 }
@@ -32,6 +38,10 @@
 .site--saviora-os [hidden] { display: none; }
 .site--saviora-os [id="video"] { scroll-margin-top: var(--space-24); }
 
+@media (max-width: 41rem) {
+  :root:has(> .site--saviora-os) { scroll-padding-block-start: var(--os-header-height, 9.25rem); }
+}
+
 .os-kicker {
   color: #76483f;
   font-size: .8125rem;
@@ -54,10 +64,8 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #342239f2 3%, #342239a3 39%, #34223962 68%, #342239aa 100%),
-    linear-gradient(180deg, #342239 0%, #34223917 32%, #34223931 68%, #342239 100%),
-    radial-gradient(ellipse at 57% 43%, #f4bba433, transparent 59%),
-    url("/anillos-de-madera.webp") right 42% / 82% auto no-repeat;
+    linear-gradient(180deg, var(--plum), #34223926 18%, transparent 30% 72%, #34223930 84%, var(--plum)),
+    var(--os-hero-image) center / cover no-repeat;
 }
 
 .os-opening + .hero-edge {
@@ -272,7 +280,7 @@
   .os-explainer, .os-intro-row, .os-roadmap-grid, .os-price-grid, .os-setup-options, .os-demo-grid,
   .os-guided-layout, .os-demo-exercise { grid-template-columns: minmax(0, 1fr); }
   .os-hero { min-height: clamp(25rem, calc(100svh - 7rem), 39rem); }
-  .os-opening::before { background-size: auto, auto, auto, auto 90%; opacity: .88; }
+  .os-opening::before { background-position: center, 65% center; }
   .os-module-grid { grid-template-columns: 1fr; gap: var(--space-24); }
   .os-module-grid article:nth-child(n) { padding-top: 0; }
   .os-modules { padding-bottom: calc(var(--space-48) * 1.45); }

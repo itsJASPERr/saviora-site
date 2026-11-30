@@ -12,7 +12,8 @@ const monthlyRates = [...modules].reverse();
 ---
 
 <SiteLayout page="saviora-os" title="SavioraOS · Software para espacios y experiencias" description={description}>
-  <section class="os-opening" aria-label="Presentación de SavioraOS">
+  <section class="os-opening" aria-label="Presentación de SavioraOS"
+    style={{ '--os-hero-image': `url("${sitePath('saviora-os-hero.webp')}")` }}>
     <div class="os-hero frame">
       <OsLogoIntro />
     </div>

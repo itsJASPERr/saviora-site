@@ -53,3 +53,16 @@ const productHome = sitePath('saviora-os/');
     <slot name="footer" />
   </body>
 </html>
+
+<script>
+  const productHeader = document.querySelector<HTMLElement>('.site--saviora-os .site-header');
+
+  if (productHeader) {
+    const updateHeaderHeight = () => {
+      document.documentElement.style.setProperty('--os-header-height', `${productHeader.offsetHeight}px`);
+    };
+
+    updateHeaderHeight();
+    new ResizeObserver(updateHeaderHeight).observe(productHeader);
+  }
+</script>
