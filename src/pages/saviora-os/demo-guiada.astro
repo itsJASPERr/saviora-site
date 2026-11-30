@@ -1,0 +1,102 @@
+---
+import SiteLayout from '../../components/SiteLayout.astro';
+import EditorialLink from '../../components/EditorialLink.astro';
+import { guidedDemoEmail, osPath } from '../../saviora-os';
+import '../../styles/saviora-os.css';
+
+const description = 'Contanos cómo organizás tus retiros o experiencias. Preparamos una demo guiada gratuita para ver cómo SavioraOS puede adaptarse a tu espacio.';
+---
+
+<SiteLayout page="saviora-os" title="Demo guiada · SavioraOS" description={description}>
+  <section class="os-subpage frame" aria-labelledby="guiada-titulo">
+    <div class="os-copy">
+      <EditorialLink href={osPath()}>Volver a SavioraOS</EditorialLink>
+      <p class="os-kicker">Demo guiada sin costo</p>
+      <h1 id="guiada-titulo">Veamos cómo encaja en tu espacio.</h1>
+      <p>{description}</p>
+    </div>
+    <div class="os-guided-layout">
+      <form class="os-form os-guided-form" id="os-guided-form" data-email={guidedDemoEmail}>
+        <fieldset disabled>
+          <label>Tu nombre <input name="name" autocomplete="name" maxlength="100" required /></label>
+          <label>Correo electrónico <input type="email" name="email" autocomplete="email" maxlength="160" required /></label>
+          <label>Nombre del espacio o proyecto <input name="project" autocomplete="organization" maxlength="120" required /></label>
+          <label>¿Qué te gustaría probar? <textarea name="message" rows="4" maxlength="600"></textarea></label>
+          <button type="submit" class="os-button">Preparar solicitud</button>
+        </fieldset>
+      </form>
+      <div class="os-guide-aside">
+        <h2>Durante la demo</h2>
+        <ul>
+          <li>Recorremos un evento desde el borrador hasta la inscripción.</li>
+          <li>Vemos qué módulos te convienen y cómo llevarlos a tu web.</li>
+          <li>Revisamos cómo configurar tu marca.</li>
+        </ul>
+        <EditorialLink href={osPath('demo/')}>Probá la demo por tu cuenta</EditorialLink>
+      </div>
+    </div>
+    <div class="os-request-draft" id="os-request-draft" hidden>
+      <label for="os-prepared-request">Tu solicitud</label>
+      <textarea id="os-prepared-request" rows="8" readonly></textarea>
+      <div class="os-actions">
+        <button class="os-button" type="button" id="os-copy-request">Copiar solicitud</button>
+        <a class="os-button" href="mailto:" id="os-mail-request" hidden>Abrir correo</a>
+      </div>
+      <p role="status" id="os-request-status"></p>
+    </div>
+    <noscript>
+      {guidedDemoEmail ? <a href={'mailto:' + guidedDemoEmail}>Pedí una demo por correo</a> : <p>Activá JavaScript para preparar tu solicitud.</p>}
+    </noscript>
+  </section>
+</SiteLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#os-guided-form')!;
+  const draft = document.querySelector<HTMLElement>('#os-request-draft')!;
+  const request = document.querySelector<HTMLTextAreaElement>('#os-prepared-request')!;
+  const mail = document.querySelector<HTMLAnchorElement>('#os-mail-request')!;
+  const status = document.querySelector<HTMLElement>('#os-request-status')!;
+  const address = form.dataset.email;
+
+  form.querySelector('fieldset')!.disabled = false;
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const field = (key: string) => String(data.get(key) ?? '').trim();
+    if (!field('name') || !field('email') || !field('project')) {
+      request.value = '';
+      mail.hidden = true;
+      status.textContent = 'Completá tu nombre, correo y proyecto.';
+      draft.hidden = false;
+      return;
+    }
+    request.value = [
+      'Hola, me gustaría coordinar una demo guiada de SavioraOS.',
+      '',
+      'Nombre: ' + field('name'),
+      'Correo: ' + field('email'),
+      'Espacio o proyecto: ' + field('project'),
+      ...(field('message') ? ['', field('message')] : []),
+    ].join('\n');
+    draft.hidden = false;
+    status.textContent = address ? 'Solicitud lista para copiar o enviar por correo.' : 'Solicitud lista para copiar y compartir.';
+    if (address) {
+      const subject = encodeURIComponent('Demo guiada de SavioraOS');
+      mail.href = 'mailto:' + address + '?subject=' + subject + '&body=' + encodeURIComponent(request.value);
+      mail.hidden = false;
+    }
+    request.focus();
+  });
+
+  document.querySelector('#os-copy-request')!.addEventListener('click', async () => {
+    if (!request.value) return;
+    try {
+      await navigator.clipboard.writeText(request.value);
+      status.textContent = 'Solicitud copiada.';
+    } catch {
+      request.select();
+      status.textContent = 'Seleccionamos el texto para que puedas copiarlo.';
+    }
+  });
+</script>

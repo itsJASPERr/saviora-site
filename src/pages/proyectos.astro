@@ -4,6 +4,7 @@ import Contour from '../components/Contour.astro';
 import EditorialFooter from '../components/EditorialFooter.astro';
 import EditorialLink from '../components/EditorialLink.astro';
 import Ripple from '../components/Ripple.astro';
+import { osPath } from '../saviora-os';
 import { sitePath } from '../site';
 
 const description = 'Diseño sistemas digitales y colaboro con equipos y comunidades en proyectos de regeneración.';
@@ -34,7 +35,19 @@ const work = [
       </div>
       <div class="projects-list">
         {work.map(({ id, title, description }) => (
-          <section id={id} tabindex="-1"><h3>{title}</h3><p>{description}</p></section>
+          <section id={id} tabindex="-1">
+            <h3>{title}</h3><p>{description}</p>
+            {id === 'sistemas' && (
+              <article class="systems-product" style={{ '--systems-product-image': 'url("' + sitePath('anillos-de-madera.webp') + '")' }}>
+                <img src={sitePath('dawn.svg')} width="72" height="72" alt="" />
+                <div>
+                  <h4>Saviora<span>OS</span></h4>
+                  <p>Web, panel con IA y Reservas conectados para organizar retiros y experiencias.</p>
+                  <EditorialLink href={osPath()}>Conocé SavioraOS</EditorialLink>
+                </div>
+              </article>
+            )}
+          </section>
         ))}
       </div>
     </div>
@@ -42,3 +55,29 @@ const work = [
   <EditorialFooter slot="footer" id="proyectos-compartidos" title="Proyectos compartidos"
     description="Tecnología, organización y cuidado del territorio." />
 </SiteLayout>
+
+<style>
+  .systems-product {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    margin-block: var(--space-8) var(--space-24);
+    color: var(--paper);
+    background:
+      linear-gradient(90deg, var(--plum) 12%, #342239f5 45%, #3422397a),
+      var(--systems-product-image) right 42% / 66% auto no-repeat var(--plum);
+    border-radius: .8rem .65rem 1.9rem .75rem;
+    --link-ink: var(--peach);
+  }
+
+  .systems-product img { width: clamp(2.4rem, 5vw, 3.5rem); height: auto; flex: none; }
+  .systems-product h4 { margin: 0; font: 400 clamp(1.75rem, 4vw, 2.65rem)/1.02 var(--display); letter-spacing: -.035em; }
+  .systems-product h4 span { color: var(--peach); }
+  .systems-product p { max-width: 37ch; margin-block: var(--space-8); }
+
+  @media (max-width: 26rem) {
+    .systems-product { padding: var(--space-16); gap: var(--space-8); }
+  }
+</style>

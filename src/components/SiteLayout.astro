@@ -1,5 +1,6 @@
 ---
 import { navigation, sitePath, type SitePage } from '../site';
+import DawnMark from './DawnMark.astro';
 import '../styles/estudio.css';
 import '../styles/editorial.css';
 
@@ -11,6 +12,8 @@ interface Props {
 
 const { page, title, description } = Astro.props;
 const dawn = sitePath('dawn.svg');
+const productPage = page === 'saviora-os';
+const productHome = sitePath('saviora-os/');
 ---
 
 <!doctype html>
@@ -27,17 +30,20 @@ const dawn = sitePath('dawn.svg');
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <div class="site-header-inner frame">
-        <a class="brand" href={sitePath()}>
-          <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">
-            <path d="M51 17C42 9 24 12 14 24 1 41 12 62 33 63c17 1 30-11 31-24" />
-            <path d="M47 24c-7-6-19-4-25 4-8 10-2 25 11 26 12 1 22-7 22-17" />
-            <path d="M43 31c-4-4-10-4-14 1-4 5-2 12 5 14 6 1 11-4 11-9" />
-            <circle cx="61" cy="20" r="4.15" />
-          </svg>
-          Saviora
+        <a class="brand" href={productPage ? productHome : sitePath()}>
+          <DawnMark />
+          <span>Saviora{productPage && <span class="brand-product">OS</span>}</span>
         </a>
         <nav aria-label="Navegación principal">
-          {navigation.map(({ id, label, path }) => (
+          {productPage ? (
+            <>
+              <a href={productHome + '#modulos'}>Módulos</a>
+              <a href={productHome + '#hoja-de-ruta'}>Hoja de ruta</a>
+              <a href={productHome + '#precios'}>Precios</a>
+              <a href={productHome + 'demo-guiada/'}>Demo guiada</a>
+              <a href={sitePath()}>Estudio</a>
+            </>
+          ) : navigation.map(({ id, label, path }) => (
             <a href={sitePath(path)} aria-current={id === page ? 'page' : undefined}>{label}</a>
           ))}
         </nav>

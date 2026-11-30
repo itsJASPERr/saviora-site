@@ -1,0 +1,100 @@
+---
+import SiteLayout from '../../components/SiteLayout.astro';
+import EditorialLink from '../../components/EditorialLink.astro';
+import { osPath } from '../../saviora-os';
+import '../../styles/saviora-os.css';
+
+const description = 'Explorá el recorrido de un retiro de ejemplo desde el borrador hasta las inscripciones.';
+---
+
+<SiteLayout page="saviora-os" title="Demo · SavioraOS" description={description}>
+  <section class="os-subpage frame" aria-labelledby="demo-titulo">
+    <div class="os-copy">
+      <EditorialLink href={osPath()}>Volver a SavioraOS</EditorialLink>
+      <p class="os-kicker">Demo interactiva</p>
+      <h1 id="demo-titulo">Probá el recorrido.</h1>
+      <p>{description} La demo usa datos ficticios y funciona en esta página.</p>
+    </div>
+    <div class="os-demo-exercise" id="demo-ejercicio">
+      <article class="os-demo-card">
+        <h2>Panel admin con IA</h2>
+        <p>Elegí los datos de ejemplo que se verán en el borrador.</p>
+        <form id="os-retreat-form" class="os-form">
+          <fieldset disabled>
+            <label>Nombre del retiro <input name="retreat" maxlength="70" required value="Retiro de otoño" /></label>
+            <label>Descripción <textarea name="description" rows="3" maxlength="240" required>Tres días de escucha, prácticas guiadas y tiempo al aire libre.</textarea></label>
+            <button class="os-button" type="submit">Preparar borrador</button>
+          </fieldset>
+        </form>
+      </article>
+      <article class="os-demo-card">
+        <h2>Web</h2>
+        <span class="os-demo-badge" data-publication>Borrador de ejemplo</span>
+        <div class="os-demo-web">
+          <h3 data-retreat>Retiro de otoño</h3>
+          <p data-description>Tres días de escucha, prácticas guiadas y tiempo al aire libre.</p>
+        </div>
+        <button class="os-button" type="button" data-simulate-publish disabled>Simular publicación</button>
+      </article>
+      <article class="os-demo-card">
+        <h2>Reservas</h2>
+        <p>Cuando la página de ejemplo esté publicada, simulá una inscripción y observá cómo cambian los cupos.</p>
+        <dl class="os-demo-counts">
+          <div><dt>Cupos disponibles</dt><dd data-capacity>12</dd></div>
+          <div><dt>Inscripciones</dt><dd data-bookings>0</dd></div>
+        </dl>
+        <button class="os-button" type="button" data-simulate-booking disabled>Simular inscripción</button>
+      </article>
+    </div>
+    <p class="os-demo-feedback" id="os-demo-feedback" role="status"></p>
+    <noscript><p>Activá JavaScript para probar la simulación.</p></noscript>
+    <div class="os-subpage-next"><EditorialLink href={osPath('demo-guiada/')}>Pedí una demo guiada</EditorialLink></div>
+  </section>
+</SiteLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#os-retreat-form')!;
+  const publish = document.querySelector<HTMLButtonElement>('[data-simulate-publish]')!;
+  const book = document.querySelector<HTMLButtonElement>('[data-simulate-booking]')!;
+  const status = document.querySelector<HTMLElement>('#os-demo-feedback')!;
+  const capacity = 12;
+  let bookings = 0;
+
+  form.querySelector('fieldset')!.disabled = false;
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const title = String(data.get('retreat') ?? '').trim();
+    const description = String(data.get('description') ?? '').trim();
+    if (!title || !description) {
+      status.textContent = 'Completá el nombre y la descripción del retiro.';
+      return;
+    }
+    document.querySelector('[data-retreat]')!.textContent = title;
+    document.querySelector('[data-description]')!.textContent = description;
+    document.querySelector('[data-publication]')!.textContent = 'Borrador listo';
+    document.querySelector('[data-capacity]')!.textContent = String(capacity);
+    document.querySelector('[data-bookings]')!.textContent = '0';
+    bookings = 0;
+    publish.disabled = false;
+    book.disabled = true;
+    status.textContent = 'Borrador preparado. Ya podés simular su publicación.';
+  });
+
+  publish.addEventListener('click', () => {
+    document.querySelector('[data-publication]')!.textContent = 'Publicado en la demo';
+    publish.disabled = true;
+    book.disabled = false;
+    status.textContent = 'Página de ejemplo publicada. Ya podés simular una inscripción.';
+  });
+
+  book.addEventListener('click', () => {
+    if (bookings === capacity) return;
+    bookings += 1;
+    document.querySelector('[data-capacity]')!.textContent = String(capacity - bookings);
+    document.querySelector('[data-bookings]')!.textContent = String(bookings);
+    book.disabled = bookings === capacity;
+    status.textContent = book.disabled ? 'Se completaron los cupos de ejemplo.' : 'Inscripción de ejemplo registrada.';
+  });
+</script>

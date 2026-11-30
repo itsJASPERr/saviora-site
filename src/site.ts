@@ -9,6 +9,7 @@ export const navigation = [
   { id: 'proyectos', label: 'Proyectos', path: 'proyectos/' },
   { id: 'cuaderno', label: 'Cuaderno', path: 'cuaderno/' },
   { id: 'sobre-mi', label: 'Sobre mí', path: 'sobre-mi/' },
+  { id: 'saviora-os', label: 'SavioraOS', path: 'saviora-os/' },
 ] as const;
 
 export type SitePage = (typeof navigation)[number]['id'];

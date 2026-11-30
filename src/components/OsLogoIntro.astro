@@ -1,0 +1,181 @@
+---
+import DawnMark from './DawnMark.astro';
+---
+
+<figure class="os-logo-intro" aria-label="Logo de SavioraOS">
+  <div class="os-logo-stage" data-logo-stage>
+    <svg class="os-logo-echo" viewBox="0 0 560 420" fill="none" aria-hidden="true">
+      <defs>
+        <path id="os-logo-orbit" pathLength="1" d="M444 43C350-5 193 39 102 105 31 157 24 224 66 280c53 72 185 103 296 69 76-23 143-73 166-127C560 147 529 86 444 43Z" />
+      </defs>
+      <use href="#os-logo-orbit" />
+      <use href="#os-logo-orbit" transform="translate(280 195) scale(.93) translate(-280 -195)" />
+      <use href="#os-logo-orbit" transform="translate(280 195) scale(.86) translate(-280 -195)" />
+    </svg>
+    <div class="os-logo-lockup">
+      <div class="os-logo-mark">
+        <DawnMark />
+      </div>
+      <div class="os-logo-word" aria-hidden="true">Saviora<span>OS</span></div>
+    </div>
+  </div>
+  <button class="os-logo-toggle" type="button" data-logo-toggle hidden>Pausar animación</button>
+</figure>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-logo-stage]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-logo-toggle]');
+
+  if (stage && toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const paused = stage.toggleAttribute('data-paused');
+      toggle.textContent = paused ? 'Reanudar animación' : 'Pausar animación';
+    });
+  }
+</script>
+
+<style>
+  .os-logo-intro {
+    display: grid;
+    position: relative;
+    min-width: 0;
+    justify-items: center;
+    margin: 0;
+    color: var(--paper);
+  }
+
+  .os-logo-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    width: 100%;
+    min-height: clamp(20rem, 39vw, 32rem);
+    place-items: center;
+  }
+
+  .os-logo-stage::before {
+    position: absolute;
+    z-index: -1;
+    inset: 2% -4%;
+    background: radial-gradient(ellipse at 53% 43%, #f4bba426, #a9523c14 40%, transparent 68%);
+    content: "";
+  }
+
+  .os-logo-echo {
+    position: absolute;
+    z-index: -1;
+    width: 110%;
+    height: 108%;
+    overflow: visible;
+    color: var(--peach);
+    pointer-events: none;
+  }
+
+  .os-logo-echo use {
+    --echo-opacity: .48;
+    --echo-delay: .25s;
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-linecap: round;
+    opacity: var(--echo-opacity);
+  }
+
+  .os-logo-echo use:nth-of-type(2) { --echo-opacity: .32; --echo-delay: .43s; }
+  .os-logo-echo use:nth-of-type(3) { --echo-opacity: .21; --echo-delay: .61s; }
+
+  .os-logo-lockup {
+    display: grid;
+    justify-items: center;
+    gap: clamp(.35rem, 1vw, .9rem);
+    margin-bottom: .65rem;
+    text-align: center;
+  }
+
+  .os-logo-mark {
+    --dawn-sun: var(--peach);
+    width: clamp(10.5rem, 23vw, 18rem);
+    filter: drop-shadow(0 .18rem .85rem #24182abc);
+  }
+
+  .os-logo-mark :global(svg) { display: block; width: 100%; height: auto; }
+  .os-logo-word {
+    font: 400 clamp(3.25rem, 7.7vw, 6.4rem)/.94 var(--display);
+    letter-spacing: -.045em;
+    text-shadow: 0 3px 18px #24182a;
+  }
+  .os-logo-word span { color: var(--peach); }
+
+  .os-logo-toggle {
+    min-height: 2.75rem;
+    padding: .35rem .75rem;
+    border: 1px solid transparent;
+    border-radius: 1.5rem;
+    background: transparent;
+    color: var(--peach);
+    font: 540 .8rem/1.25 system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .os-logo-toggle[hidden] { display: none; }
+  .os-logo-toggle:hover { border-color: #f4bba464; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .os-logo-mark :global(.dawn-rings path) {
+      stroke-dasharray: 1.02 1.02;
+      animation: os-dawn-trace 1.02s both cubic-bezier(.33, .05, .2, 1);
+    }
+    .os-logo-mark :global(.dawn-rings path:nth-child(1)) { animation-delay: .24s; }
+    .os-logo-mark :global(.dawn-rings path:nth-child(2)) { animation-delay: .16s; }
+    .os-logo-mark :global(.dawn-rings path:nth-child(3)) { animation-delay: .08s; }
+    .os-logo-mark :global(.dawn-sun) {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: os-dawn-rise .75s .85s both cubic-bezier(.2, .75, .24, 1);
+    }
+    .os-logo-echo use {
+      stroke-dasharray: 1 1;
+      animation: os-logo-orbit 9s var(--echo-delay) infinite linear both;
+    }
+    .os-logo-word {
+      animation: os-dawn-word-in .67s 1.12s both cubic-bezier(.2, .75, .24, 1);
+    }
+    [data-paused] .os-logo-mark :global(.dawn-rings path),
+    [data-paused] .os-logo-mark :global(.dawn-sun),
+    [data-paused] .os-logo-echo use,
+    [data-paused] .os-logo-word {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .os-logo-toggle { display: none; }
+  }
+
+  @keyframes os-logo-orbit {
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    8% { opacity: var(--echo-opacity); }
+    62%, 70% { stroke-dashoffset: 0; opacity: var(--echo-opacity); }
+    86%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+
+  @keyframes os-dawn-trace {
+    from { stroke-dashoffset: 1.03; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes os-dawn-rise {
+    from { opacity: 0; transform: translate(-.6rem, .95rem) scale(.2); }
+    to { opacity: 1; transform: translate(0, 0) scale(1); }
+  }
+
+  @keyframes os-dawn-word-in {
+    from { opacity: 0; transform: translateY(.55rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 42rem) {
+    .os-logo-stage { min-height: clamp(17rem, 64vw, 23rem); }
+    .os-logo-echo { width: 115%; }
+  }
+</style>

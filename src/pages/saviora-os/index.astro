@@ -1,0 +1,127 @@
+---
+import SiteLayout from '../../components/SiteLayout.astro';
+import Contour from '../../components/Contour.astro';
+import OsLogoIntro from '../../components/OsLogoIntro.astro';
+import OsEventPreview from '../../components/OsEventPreview.astro';
+import { sitePath } from '../../site';
+import { demoSteps, modules, osPath, roadmap, setupOptions } from '../../saviora-os';
+import '../../styles/saviora-os.css';
+
+const description = 'Creá eventos con IA, publicalos en tu web y recibí inscripciones en Reservas. SavioraOS conecta las herramientas para organizar estadías, retiros y experiencias.';
+const monthlyRates = [...modules].reverse();
+---
+
+<SiteLayout page="saviora-os" title="SavioraOS · Software para espacios y experiencias" description={description}>
+  <section class="os-opening" aria-label="Presentación de SavioraOS">
+    <div class="os-hero frame">
+      <OsLogoIntro />
+    </div>
+  </section>
+  <Contour />
+  <section class="os-explainer frame" aria-labelledby="saviora-os-titulo">
+    <div class="os-copy">
+      <p class="os-kicker">Software para espacios y experiencias</p>
+      <h1 id="saviora-os-titulo">Más tiempo <span>para recibir<br /> y facilitar.</span></h1>
+      <p>{description}</p>
+      <div class="os-actions">
+        <a class="os-button" href={osPath('demo/')}>Probá la demo</a>
+        <a class="os-text-action" href="#video">Mirá el video</a>
+      </div>
+    </div>
+    <OsEventPreview />
+  </section>
+  <section class="os-modules frame" id="modulos" aria-labelledby="modulos-titulo">
+    <div class="os-intro-row">
+      <div><p class="os-kicker">Módulos de SavioraOS</p><h2 id="modulos-titulo">Del borrador a la inscripción.</h2></div>
+      <p>Un mismo evento, desde la primera idea hasta la llegada de quienes se inscriben.</p>
+    </div>
+    <svg class="os-workflow" viewBox="0 0 980 34" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M3 18C107 5 184 12 302 21C403 29 462 15 543 10C686 0 807 25 976 14" />
+      <circle cx="3" cy="18" r="3" /><circle cx="490" cy="15" r="3" /><circle cx="976" cy="14" r="3" />
+    </svg>
+    <div class="os-module-grid">
+      {modules.map(({ name, description }) => <article><h3>{name}</h3><p>{description}</p></article>)}
+    </div>
+  </section>
+  <section class="os-roadmap" id="hoja-de-ruta" aria-labelledby="hoja-de-ruta-titulo">
+    <Contour shape="bank" />
+    <div class="os-roadmap-grid frame">
+      <div>
+        <p class="os-kicker">Hoja de ruta · Precios orientativos</p>
+        <h2 id="hoja-de-ruta-titulo">El retiro sigue más allá del encuentro.</h2>
+        <p>Empezá con un módulo y sumá herramientas a medida que tu comunidad crezca.</p>
+      </div>
+      <div class="os-roadmap-options">
+        {roadmap.map(({ name, monthly, description }) => (
+          <article><h3>{name} <span>{'US$' + monthly} / mes</span></h3><p>{description}</p></article>
+        ))}
+        <p class="os-note">También en desarrollo · Comercio, operaciones, inventario y portal de clientes.</p>
+      </div>
+    </div>
+  </section>
+  <Contour />
+  <section class="os-pricing frame" id="precios" aria-labelledby="precios-titulo">
+    <div class="os-intro-row">
+      <div><p class="os-kicker">Precios propuestos · USD</p><h2 id="precios-titulo">Elegí cómo empezar.</h2></div>
+      <p>Contratá un módulo por separado o usá los tres juntos.</p>
+    </div>
+    <div class="os-price-grid">
+      <div>
+        <h3>Por módulo</h3>
+        <dl class="os-rates">
+          {monthlyRates.map(({ name, summary, monthly }) => (
+            <div><dt>{name}<small>{summary}</small></dt><dd>{'US$' + monthly} <span>/ mes</span></dd></div>
+          ))}
+        </dl>
+      </div>
+      <article class="os-bundle">
+        <h3>Paquete completo</h3>
+        <p class="os-fee">US$279 <span>/ mes</span></p>
+        <p>Web, Panel admin con IA y Reservas en una misma implementación.</p>
+      </article>
+    </div>
+    <div class="os-pilot">
+      <h3>Piloto de Reservas</h3>
+      <p><strong>3% sobre reservas web cobradas</strong> · 90 días sin abono mensual.</p>
+    </div>
+    <p class="os-note">El cálculo del piloto excluye impuestos, reintegros, contracargos y reservas ingresadas por el equipo.</p>
+  </section>
+  <section class="os-setup frame" id="configuracion" aria-labelledby="configuracion-titulo">
+    <div class="os-intro-row">
+      <div><p class="os-kicker">Puesta en marcha</p><h2 id="configuracion-titulo">Tu marca, lista para funcionar.</h2></div>
+      <p>Nos ocupamos de configurar y conectar los módulos que elijas.</p>
+    </div>
+    <div class="os-setup-options">
+      {setupOptions.map(({ name, oneTime, description }) => (
+        <article><h3>{name}</h3><p class="os-setup-fee">Desde <strong>{'US$' + oneTime}</strong> · pago único</p><p>{description}</p></article>
+      ))}
+    </div>
+    <p class="os-note">Integraciones y capacitación fuera del alcance inicial · <strong>US$45 / hora</strong>.</p>
+  </section>
+  <section class="os-ending" aria-labelledby="os-demo-titulo">
+    <Contour shape="bank" />
+    <div class="frame">
+      <div class="os-intro-row">
+        <h2 id="os-demo-titulo">Hacer lo que suena.</h2>
+        <p>Recorré SavioraOS con una demo gratuita.</p>
+      </div>
+      <div class="os-demo-grid">
+        <div class="os-video" id="video">
+          <h3>Mirá el video</h3>
+          <video controls playsinline preload="none" width="960" height="540" poster={sitePath('saviora-os-recorrido.jpg')} aria-label="Video de recorrido por SavioraOS">
+            <source src={sitePath('saviora-os-recorrido.webm')} type="video/webm" />
+            <a href={sitePath('saviora-os-recorrido.webm')}>Abrir el video</a>
+          </video>
+          <details>
+            <summary>Transcripción del recorrido sin audio</summary>
+            <ol>{demoSteps.map(({ title, description }) => <li><strong>{title}.</strong> {description}</li>)}</ol>
+          </details>
+        </div>
+        <div class="os-demo-paths">
+          <article><h3>Probá la demo</h3><p>Explorá un retiro de ejemplo a tu ritmo.</p><a class="os-button" href={osPath('demo/')}>Abrir demo</a></article>
+          <article><h3>Pedí una demo guiada</h3><p>Vemos juntos cómo adaptarlo a tu espacio.</p><a class="os-button os-button-outline" href={osPath('demo-guiada/')}>Solicitar demo guiada</a></article>
+        </div>
+      </div>
+    </div>
+  </section>
+</SiteLayout>
