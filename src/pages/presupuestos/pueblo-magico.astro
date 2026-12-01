@@ -1,0 +1,60 @@
+---
+import DawnMark from '../../components/DawnMark.astro';
+import { proposals } from '../../proposals';
+import { sitePath } from '../../site';
+import '../../styles/estudio.css';
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#342239" />
+    <link rel="icon" type="image/svg+xml" href={sitePath('dawn.svg')} />
+    <title>Propuestas para Pueblo Mágico · Saviora</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header>
+      <div class="frame">
+        <a class="brand" href={sitePath()}><DawnMark /><span>Saviora</span></a>
+      </div>
+    </header>
+    <main class="frame" id="contenido" tabindex="-1">
+      <p class="eyebrow">Pueblo Mágico × Saviora</p>
+      <h1>Propuestas</h1>
+      <p class="intro">Elegí una propuesta para leerla en español o en inglés.</p>
+      <ul aria-label="Propuestas para Pueblo Mágico">
+        {proposals.map(({ slug, es, en }) => (
+          <li>
+            <div>
+              <h2><a href={sitePath('presupuestos/' + slug + '/')}>{es.title}</a></h2>
+              <p>{es.byline}</p>
+            </div>
+            <a class="language"
+               href={sitePath('presupuestos/' + slug + '/en/')}
+               lang="en" hreflang="en"
+               aria-label={'English: ' + en.title}>English</a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>
+<style>
+  body { min-height: 100vh; background: var(--paper); color: var(--plum); }
+  .frame { width: min(100% - clamp(2rem, 8vw, 5rem), 50rem); margin-inline: auto; }
+  header { background: var(--plum); color: var(--paper); }
+  header .frame { display: flex; align-items: center; min-height: 4.5rem; }
+  main { padding-block: clamp(2rem, 7vw, 4.5rem) 4rem; }
+  .eyebrow { font-size: .875rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }
+  h1 { font-size: clamp(2.4rem, 7vw, 4.25rem); line-height: 1.05; margin-block: .5rem; }
+  .intro { margin-bottom: 1.75rem; }
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #34223945; }
+  li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1rem; padding-block: 1rem; border-bottom: 1px solid #34223945; }
+  h2 { font-size: clamp(1.2rem, 3.5vw, 1.65rem); line-height: 1.18; margin-bottom: .2rem; }
+  li p { color: var(--sap); }
+  li a { text-decoration: underline; text-underline-offset: .2em; }
+  .language { padding: .38rem .64rem; border: 1px solid currentColor; border-radius: .25rem; }
+</style>

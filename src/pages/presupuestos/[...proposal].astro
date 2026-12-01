@@ -22,7 +22,7 @@ const { proposal, lang } = Astro.props;
 const copy = proposal[lang];
 const en = lang === 'en';
 const alternate = en ? 'es' : 'en';
-const alternatePath = sitePath('presupestos/' + proposal.slug + (en ? '/' : '/en/'));
+const alternatePath = sitePath('presupuestos/' + proposal.slug + (en ? '/' : '/en/'));
 ---
 <!doctype html>
 <html lang={en ? 'en' : 'es-AR'}>
