@@ -1,0 +1,119 @@
+---
+import DawnMark from '../../components/DawnMark.astro';
+import { proposals, type Proposal, type ProposalLanguage } from '../../proposals';
+import { sitePath } from '../../site';
+import '../../styles/estudio.css';
+
+export function getStaticPaths() {
+  return proposals.flatMap((proposal) =>
+    (['es', 'en'] as const).map((lang) => ({
+      params: { proposal: lang === 'es' ? proposal.slug : proposal.slug + '/en' },
+      props: { proposal, lang },
+    })),
+  );
+}
+
+interface Props {
+  proposal: Proposal;
+  lang: ProposalLanguage;
+}
+
+const { proposal, lang } = Astro.props;
+const copy = proposal[lang];
+const en = lang === 'en';
+const alternate = en ? 'es' : 'en';
+const alternatePath = sitePath('presupestos/' + proposal.slug + (en ? '/' : '/en/'));
+---
+<!doctype html>
+<html lang={en ? 'en' : 'es-AR'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#342239" />
+    <link rel="icon" type="image/svg+xml" href={sitePath('dawn.svg')} />
+    <link rel="alternate" hreflang={en ? 'es-AR' : 'en'} href={alternatePath} />
+    <title>{copy.title} · Saviora</title>
+  </head>
+  <body class="proposal">
+    <a class="skip-link" href="#contenido">{en ? 'Skip to content' : 'Saltar al contenido'}</a>
+    <header class="proposal-top">
+      <div class="proposal-frame top-inner">
+        <a class="brand" href={sitePath()}><DawnMark /><span>Saviora</span></a>
+        <a class="language" href={alternatePath} lang={alternate} hreflang={en ? 'es-AR' : 'en'}>
+          {en ? 'Español' : 'English'}
+        </a>
+      </div>
+    </header>
+    <main id="contenido" class="proposal-frame" tabindex="-1">
+      <section class="proposal-intro" aria-labelledby="proposal-title">
+        <p class="eyebrow">{en ? 'Discussion draft' : 'Borrador para conversar'}</p>
+        <h1 id="proposal-title">{copy.title}</h1>
+        <p class="byline">{copy.byline}</p>
+        <p class="summary">{copy.summary}</p>
+        {copy.offer && (
+          <div class="offer">
+            <p class="offer-price"><strong>{copy.offer.amount}</strong> <span>{copy.offer.unit}</span></p>
+            <p>{copy.offer.detail}</p>
+          </div>
+        )}
+      </section>
+      <section class="proposal-section" aria-labelledby="rows-title">
+        <h2 id="rows-title">{copy.rowsTitle}</h2>
+        <dl class="proposal-rows">
+          {copy.rows.map(([name, price, description]) => (
+            <div class="proposal-row"><dt>{name}</dt><dd class="row-price">{price}</dd><dd>{description}</dd></div>
+          ))}
+        </dl>
+      </section>
+      {copy.sections.map(({ title, items }, i) => (
+        <section class="proposal-section" aria-labelledby={'section-' + i}>
+          <h2 id={'section-' + i}>{title}</h2>
+          <ul>{items.map(item => <li>{item}</li>)}</ul>
+        </section>
+      ))}
+      <section class="proposal-section next" aria-labelledby="next-title">
+        <h2 id="next-title">{en ? 'Next steps' : 'Próximos pasos'}</h2>
+        <ol>{copy.next.map(item => <li>{item}</li>)}</ol>
+      </section>
+    </main>
+  </body>
+</html>
+<style>
+  .proposal { min-height: 100vh; background: var(--paper); color: var(--plum); }
+  .proposal-frame { width: min(100% - clamp(2rem, 8vw, 5rem), 50rem); margin-inline: auto; }
+  .proposal-top { color: var(--paper); background: var(--plum); }
+  .top-inner { min-height: 4.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
+  .language { padding: .5rem .75rem; border: 1px solid currentColor; border-radius: .25rem; text-underline-offset: .22em; }
+  main { padding-block: clamp(2rem, 7vw, 4.5rem) 4rem; }
+  .proposal-intro { display: grid; gap: .6rem; padding-bottom: 1.6rem; }
+  .eyebrow { font-size: .875rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }
+  h1 { font-size: clamp(2.35rem, 7vw, 4.25rem); line-height: 1.01; text-wrap: balance; }
+  .byline { font-weight: 620; color: var(--sap); }
+  .summary { max-width: 62ch; font-size: 1.15rem; margin-top: .35rem; }
+  .offer { padding: clamp(1rem, 4vw, 1.5rem); background: var(--sap); color: var(--paper); margin-top: .65rem; border-radius: .35rem; }
+  .offer-price { font-size: clamp(1.25rem, 5vw, 1.85rem); }
+  .offer-price span { font-size: 1rem; }
+  .proposal-section { padding-block: 1.4rem; border-top: 1px solid #34223945; }
+  h2 { font-size: clamp(1.5rem, 4vw, 2.15rem); line-height: 1.12; margin-bottom: .75rem; }
+  .proposal-rows { margin: 0; }
+  .proposal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .85rem; padding-block: .65rem; }
+  .proposal-row + .proposal-row { border-top: 1px solid #34223932; }
+  dt { font-weight: 700; }
+  dd { margin: 0; grid-column: 1 / -1; }
+  .row-price { grid-column: auto; color: var(--sap); font-weight: 660; text-align: right; }
+  ul, ol { margin-block: 0; padding-inline-start: 1.3rem; }
+  li + li { margin-top: .4rem; }
+  .next { padding-bottom: 0; }
+  @media (max-width: 31rem) {
+    .proposal-row { grid-template-columns: 1fr; }
+    .row-price { text-align: left; }
+  }
+  @media print {
+    .proposal-top, .skip-link { display: none; }
+    .proposal-frame { width: auto; }
+    .proposal, .offer { color: #000; background: #fff; }
+    main { padding: 0; }
+    .proposal-row { break-inside: avoid; }
+  }
+</style>
