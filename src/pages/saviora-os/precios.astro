@@ -1,0 +1,227 @@
+---
+import SiteLayout from '../../components/SiteLayout.astro';
+import { osPath } from '../../saviora-os';
+import '../../styles/saviora-os.css';
+
+const description = 'Compará los planes de SavioraOS para gestionar estadías, retiros, cobros y el trabajo de tu equipo.';
+const pesos = new Intl.NumberFormat('es-AR');
+
+const reservationsMonthly = 65000;
+const eventsMonthly = 30000;
+const reconciliationMonthly = 25000;
+const staffMonthly = 25000;
+const eventsPlanMonthly = reservationsMonthly + eventsMonthly;
+const fullMonthly = eventsPlanMonthly + reconciliationMonthly + staffMonthly;
+
+const plans = [
+  { name: 'Reservas', detail: 'Para alojamientos que reciben reservas directas.', monthly: reservationsMonthly },
+  { name: 'Reservas + eventos', detail: 'Para espacios que también organizan retiros y encuentros.', monthly: eventsPlanMonthly },
+  { name: 'Operación completa', detail: 'Para equipos que quieren reunir reservas, cobros y accesos.', monthly: fullMonthly },
+];
+
+const included = 'Incluido';
+const additional = 'Módulo adicional';
+
+const featureGroups = [
+  {
+    name: 'Reservas',
+    rows: [
+      { name: 'Reservas online y disponibilidad', options: [included, included, included] },
+      { name: 'Alojamientos, modalidades y tarifas', options: [included, included, included] },
+      { name: 'Calendario de ocupación y gestión de reservas', options: [included, included, included] },
+    ],
+  },
+  {
+    name: 'Eventos y retiros',
+    rows: [
+      { name: 'Cupos y asignación de alojamientos', options: [additional, included, included] },
+      { name: 'Inscripción por enlace y checkout', options: [additional, included, included] },
+      { name: 'Opciones de precio, señas y cuotas', options: [additional, included, included] },
+      { name: 'API de opciones de precio para tu web', options: [additional, included, included] },
+    ],
+  },
+  {
+    name: 'Pagos y equipo',
+    rows: [
+      { name: 'Conciliación de cobros y revisión manual', options: [additional, additional, included] },
+      { name: 'Portal para el equipo y gestión de códigos QR', options: [additional, additional, included] },
+    ],
+  },
+  {
+    name: 'Servicio',
+    rows: [
+      { name: 'Instalación dedicada a tu organización', options: [included, included, included] },
+      { name: 'Hosting, mantenimiento y soporte habitual', options: [included, included, included] },
+    ],
+  },
+];
+
+const billing = [
+  { name: 'Abono fijo', base: 'ARS ' + pesos.format(fullMonthly), bookings: 'Sin comisión de SavioraOS' },
+  { name: 'Abono + porcentaje', base: 'ARS ' + pesos.format(fullMonthly / 2), bookings: '3% sobre reservas cobradas' },
+  { name: 'Solo porcentaje', base: 'ARS 0', bookings: '5% sobre reservas cobradas' },
+];
+---
+
+<SiteLayout page="saviora-os" title="Planes y precios · SavioraOS" description={description}>
+  <section class="pricing-intro frame" aria-labelledby="planes-titulo">
+    <div>
+      <p class="os-kicker">Precios propuestos · Argentina</p>
+      <h1 id="planes-titulo">Planes y precios</h1>
+      <p>Sumá los módulos que necesitás para gestionar estadías, retiros y cobros. Pagás por los módulos que activás.</p>
+    </div>
+    <a class="os-button" href={osPath('demo-guiada/')}>Pedí una demo guiada</a>
+  </section>
+
+  <section class="pricing-section frame" aria-labelledby="comparar">
+    <h2 id="comparar">Compará los planes</h2>
+    <p class="disclosure" id="precios-referencia">Abonos mensuales de referencia en pesos argentinos.</p>
+    <p class="scroll-hint" id="comparar-movil">Deslizá la tabla para ver todos los planes.</p>
+    <div class="comparison" role="region" aria-labelledby="comparar" aria-describedby="precios-referencia comparar-movil" tabindex="0">
+      <table>
+        <colgroup><col class="feature-column" /><col span="3" /></colgroup>
+        <thead>
+          <tr>
+            <th scope="col" class="feature">Funciones</th>
+            {plans.map(({ name, detail, monthly }, index) => (
+              <th scope="col" class:list={[{ complete: index === plans.length - 1 }]}>
+                <span class="plan-name">{name}</span>
+                <span class="plan-detail">{detail}</span>
+                <span class="plan-price">ARS {pesos.format(monthly)}<small> / mes</small></span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {featureGroups.map(({ name, rows }) => (
+          <tbody>
+            <tr class="group"><th colspan="4" scope="rowgroup"><span>{name}</span></th></tr>
+            {rows.map(({ name: feature, options }) => (
+              <tr>
+                <th scope="row" class="feature">{feature}</th>
+                {options.map((option, index) => (
+                  <td class:list={[{ complete: index === options.length - 1 }]}>
+                    {option === included && <span class="check" aria-hidden="true">✓</span>}
+                    {option}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="disclosure">Eventos y retiros suma ARS {pesos.format(eventsMonthly)} al mes al plan Reservas. Podés sumar Pagos y conciliación por ARS {pesos.format(reconciliationMonthly)} al mes y el portal para el equipo con QR por ARS {pesos.format(staffMonthly)} al mes.</p>
+  </section>
+
+  <section class="pricing-section billing frame" aria-labelledby="cobro">
+    <h2 id="cobro">Cómo pagar Operación completa</h2>
+    <p>Estas opciones tienen el mismo alcance. Si elegís pagar un porcentaje, se calcula sobre las estadías y los eventos cobrados, después de reintegros.</p>
+    <dl class="billing-options">
+      {billing.map(({ name, base, bookings }) => (
+        <div>
+          <dt>{name}</dt>
+          <dd class="plan-price">{base}<small> / mes</small></dd>
+          <dd>{bookings}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="disclosure">Los cargos del proveedor de pagos se cobran por separado. Confirmamos el alcance, los impuestos aplicables y el precio antes de la contratación.</p>
+    <a class="pricing-link" href={osPath() + '#precios'}>Ver opciones de Web y Panel con IA</a>
+  </section>
+</SiteLayout>
+
+<style>
+  .pricing-intro {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem 3rem;
+    padding-block: clamp(2rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .pricing-intro h1 { margin-block: .25rem .7rem; }
+  .pricing-intro p, .billing > p { max-width: 62ch; }
+  .pricing-section { padding-block: 0 clamp(2rem, 5vw, 4rem); }
+  .pricing-section h2 { margin-bottom: .65rem; }
+
+  .disclosure, .scroll-hint, .plan-detail, td, .billing-options dd:last-child { color: var(--os-muted); }
+  .disclosure { margin-block: .7rem 0; }
+  .scroll-hint { display: none; margin-block: .65rem 0; font-size: .875rem; }
+
+  .comparison {
+    --line: #d7c8be;
+    --column-background: #fff9ef;
+    overflow-x: auto;
+    margin-top: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1.125rem;
+    background: var(--column-background);
+  }
+
+  table {
+    width: 100%;
+    min-width: 50rem;
+    border-spacing: 0;
+    table-layout: fixed;
+    text-align: start;
+  }
+
+  .feature-column { width: 25%; }
+  th, td { padding: .8rem clamp(.9rem, 1.9vw, 1.5rem); text-align: start; }
+  th { font-weight: 650; }
+  thead th { vertical-align: top; padding-block: 1.15rem; background: var(--os-warm); }
+  thead .complete { background: #edd9d2; }
+  .plan-name, .plan-detail, .plan-price { display: block; }
+  .plan-name { font-size: 1.125rem; line-height: 1.25; }
+  .plan-detail { margin-block: .4rem .75rem; font-weight: 400; line-height: 1.4; }
+  .plan-price { color: var(--plum); font-size: 1.175rem; font-weight: 700; line-height: 1.4; }
+  .plan-price small { font-weight: 400; white-space: nowrap; }
+
+  .group th {
+    padding-block: .65rem;
+    background: #f4e9dd;
+    border-block: 1px solid var(--line);
+  }
+
+  tbody tr:not(.group) + tr:not(.group) > * { border-top: 1px solid #eaddd2; }
+  tbody .complete { background: #faeee5; }
+  .check { margin-inline-end: .35em; color: var(--sap); font-weight: 750; }
+
+  .billing-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    margin: 1rem 0;
+  }
+
+  .billing-options > div {
+    padding: 1rem 1.15rem;
+    border: 1px solid #d7c8be;
+    border-radius: .9rem;
+    background: #fff9ef;
+  }
+
+  .billing-options dt { font-weight: 650; }
+  .billing-options dd { margin: .3rem 0 0; }
+  .pricing-link { display: inline-block; margin-top: 1rem; text-decoration: underline; text-underline-offset: .22em; }
+
+  @media (max-width: 53rem) {
+    .scroll-hint { display: block; }
+    .feature-column { width: clamp(8rem, 28vw, 12rem); }
+    .feature {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--column-background);
+      border-inline-end: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+    thead .feature { background: var(--os-warm); }
+    .group span { position: sticky; inset-inline-start: .9rem; }
+  }
+
+  @media (max-width: 38rem) {
+    .billing-options { grid-template-columns: 1fr; }
+  }
+</style>
