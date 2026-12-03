@@ -1,6 +1,6 @@
 ---
 import SiteLayout from '../../components/SiteLayout.astro';
-import { osPath } from '../../saviora-os';
+import { modules, osPath, roadmap } from '../../saviora-os';
 import '../../styles/saviora-os.css';
 
 const description = 'Compará los planes de SavioraOS para gestionar estadías, retiros, cobros y el trabajo de tu equipo.';
@@ -44,8 +44,21 @@ const featureGroups = [
     name: 'Pagos y equipo',
     rows: [
       { name: 'Conciliación de cobros y revisión manual', options: [additional, additional, included] },
-      { name: 'Portal para el equipo y gestión de códigos QR', options: [additional, additional, included] },
+      { name: 'Portal para el equipo', options: [additional, additional, included] },
+      { name: 'Creación y gestión de códigos QR', options: [additional, additional, included] },
     ],
+  },
+  {
+    name: 'Web y panel con IA',
+    rows: modules.filter(({ name }) => name !== 'Reservas').map(({ name, summary, monthly }) => ({
+      name,
+      summary,
+      shared: `Adicional · US$${monthly} / mes`,
+    })),
+  },
+  {
+    name: 'En hoja de ruta',
+    rows: roadmap.map(({ name }) => ({ name, shared: 'En desarrollo' })),
   },
   {
     name: 'Servicio',
@@ -57,9 +70,9 @@ const featureGroups = [
 ];
 
 const billing = [
-  { name: 'Abono fijo', base: 'ARS ' + pesos.format(fullMonthly), bookings: 'Sin comisión de SavioraOS' },
-  { name: 'Abono + porcentaje', base: 'ARS ' + pesos.format(fullMonthly / 2), bookings: '3% sobre reservas cobradas' },
-  { name: 'Solo porcentaje', base: 'ARS 0', bookings: '5% sobre reservas cobradas' },
+  { name: 'Abono fijo', base: fullMonthly, rate: 0 },
+  { name: 'Abono + porcentaje', base: fullMonthly / 2, rate: 3 },
+  { name: 'Solo porcentaje', base: 0, rate: 5 },
 ];
 ---
 
@@ -95,15 +108,20 @@ const billing = [
         {featureGroups.map(({ name, rows }) => (
           <tbody>
             <tr class="group"><th colspan="4" scope="rowgroup"><span>{name}</span></th></tr>
-            {rows.map(({ name: feature, options }) => (
+            {rows.map((row) => (
               <tr>
-                <th scope="row" class="feature">{feature}</th>
-                {options.map((option, index) => (
-                  <td class:list={[{ complete: index === options.length - 1 }]}>
+                <th scope="row" class="feature">{row.name}</th>
+                {'options' in row ? row.options.map((option, index) => (
+                  <td class:list={[{ complete: index === row.options.length - 1 }]}>
                     {option === included && <span class="check" aria-hidden="true">✓</span>}
                     {option}
                   </td>
-                ))}
+                )) : (
+                  <td colspan={plans.length}>
+                    <strong>{row.shared}</strong>
+                    {'summary' in row && <span class="module-summary">{row.summary}</span>}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -116,19 +134,78 @@ const billing = [
   <section class="pricing-section billing frame" aria-labelledby="cobro">
     <h2 id="cobro">Cómo pagar Operación completa</h2>
     <p>Estas opciones tienen el mismo alcance. Si elegís pagar un porcentaje, se calcula sobre las estadías y los eventos cobrados, después de reintegros.</p>
-    <dl class="billing-options">
-      {billing.map(({ name, base, bookings }) => (
-        <div>
+    <form class="calculator" data-pricing-calculator hidden aria-label="Calculadora mensual">
+      <div class="calculator-inputs">
+        <label>
+          <span>Alojamientos cobrados (ARS)</span>
+          <input type="text" inputmode="decimal" name="alojamientos" placeholder="0" maxlength="18" aria-describedby="calculadora-ayuda calculadora-error" />
+        </label>
+        <label>
+          <span>Eventos cobrados (ARS)</span>
+          <input type="text" inputmode="decimal" name="eventos" placeholder="0" maxlength="18" aria-describedby="calculadora-ayuda calculadora-error" />
+        </label>
+      </div>
+      <p class="disclosure" id="calculadora-ayuda">Ingresá los importes de un mes después de reintegros. Por ejemplo, 1.500.000 o 1500000.</p>
+      <p id="calculadora-error" class="calculator-error" data-pricing-error role="status"></p>
+    </form>
+    <dl class="billing-options" aria-live="polite" aria-atomic="true">
+      {billing.map(({ name, base, rate }) => (
+        <div data-billing-base={base} data-billing-rate={rate}>
           <dt>{name}</dt>
-          <dd class="plan-price">{base}<small> / mes</small></dd>
-          <dd>{bookings}</dd>
+          <dd class="plan-price"><span data-billing-total>ARS {pesos.format(base)}</span><small> / mes</small></dd>
+          <dd>{rate > 0 ? `ARS ${pesos.format(base)} de abono + ${rate}% de lo cobrado` : 'Sin comisión de SavioraOS'}</dd>
         </div>
       ))}
     </dl>
-    <p class="disclosure">Los cargos del proveedor de pagos se cobran por separado. Confirmamos el alcance, los impuestos aplicables y el precio antes de la contratación.</p>
-    <a class="pricing-link" href={osPath() + '#precios'}>Ver opciones de Web y Panel con IA</a>
+    <p class="disclosure">La estimación es para Operación completa. Los módulos adicionales y los cargos del proveedor de pagos se cobran por separado. Confirmamos los impuestos aplicables y el precio antes de la contratación.</p>
+    <a class="pricing-link" href={osPath() + '#precios'}>Ver el paquete Web, IA y Reservas en USD</a>
   </section>
 </SiteLayout>
+
+<script>
+  function parseRevenue(value: string) {
+    const amount = value.trim();
+    if (amount === '') return 0;
+    if (!/^(?:\d{1,12}|\d{1,3}(?:\.\d{3}){1,3})(?:,\d{1,2})?$/.test(amount)) return null;
+    const [pesos, cents = ''] = amount.replaceAll('.', '').split(',');
+    return Number(pesos) * 100 + Number(cents.padEnd(2, '0'));
+  }
+
+  const calculator = document.querySelector<HTMLFormElement>('[data-pricing-calculator]');
+  if (calculator) {
+    const fields = Array.from(calculator.querySelectorAll('input'));
+    const error = calculator.querySelector('[data-pricing-error]');
+    const billing = Array.from(document.querySelectorAll<HTMLElement>('[data-billing-base]')).map(card => ({
+      baseCents: Number(card.dataset.billingBase) * 100,
+      rate: Number(card.dataset.billingRate),
+      total: card.querySelector('[data-billing-total]'),
+    }));
+    const format = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
+
+    function updateFees() {
+      let revenue = 0;
+      let invalid = false;
+      for (const field of fields) {
+        const amount = parseRevenue(field.value);
+        field.setAttribute('aria-invalid', String(amount === null));
+        if (amount === null) invalid = true;
+        else revenue += amount;
+      }
+
+      if (error) error.textContent = invalid ? 'Revisá los importes. Usá números positivos o cero, con coma para los centavos.' : '';
+      for (const { baseCents, rate, total } of billing) {
+        if (!total) continue;
+        const fee = baseCents + Math.round(revenue * rate / 100);
+        total.textContent = invalid && rate > 0 ? '—' : `ARS ${format.format(fee / 100)}`;
+      }
+    }
+
+    calculator.addEventListener('input', updateFees);
+    calculator.addEventListener('submit', event => event.preventDefault());
+    updateFees();
+    calculator.hidden = false;
+  }
+</script>
 
 <style>
   .pricing-intro {
@@ -188,6 +265,27 @@ const billing = [
   tbody .complete { background: #faeee5; }
   .check { margin-inline-end: .35em; color: var(--sap); font-weight: 750; }
 
+  .module-summary { display: block; }
+
+  .calculator { margin-top: 1rem; }
+  .calculator-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .calculator-inputs label { display: grid; gap: .4rem; font-weight: 650; }
+  .calculator-inputs input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: .65rem .8rem;
+    border: 1px solid #bcaea5;
+    border-radius: .65rem;
+    background: var(--os-card);
+    color: var(--plum);
+    font: inherit;
+    font-weight: 400;
+  }
+  .calculator-inputs input[aria-invalid="true"] { border-color: var(--copper); }
+  .calculator-error { color: #90402f; margin-top: .35rem; }
+  .calculator-error:empty { margin: 0; }
+
   .billing-options {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -222,6 +320,6 @@ const billing = [
   }
 
   @media (max-width: 38rem) {
-    .billing-options { grid-template-columns: 1fr; }
+    .calculator-inputs, .billing-options { grid-template-columns: 1fr; }
   }
 </style>
