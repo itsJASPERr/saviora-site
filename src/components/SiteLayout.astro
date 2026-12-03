@@ -14,6 +14,7 @@ const { page, title, description } = Astro.props;
 const dawn = sitePath('dawn.svg');
 const productPage = page === 'saviora-os';
 const productHome = sitePath('saviora-os/');
+const productPricing = sitePath('saviora-os/precios/');
 ---
 
 <!doctype html>
@@ -39,7 +40,7 @@ const productHome = sitePath('saviora-os/');
             <>
               <a href={productHome + '#modulos'}>Módulos</a>
               <a href={productHome + '#hoja-de-ruta'}>Hoja de ruta</a>
-              <a href={productHome + '#precios'}>Precios</a>
+              <a href={productPricing} aria-current={Astro.url.pathname.replace(/\/?$/, '/') === productPricing ? 'page' : undefined}>Precios</a>
               <a href={productHome + 'demo-guiada/'}>Demo guiada</a>
               <a href={sitePath()}>Estudio</a>
             </>
